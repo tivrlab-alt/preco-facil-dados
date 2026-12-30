@@ -1,1 +1,23 @@
+name: Atualizar precos ANP
+on:
+  schedule:
+    - cron: "0 12 * * 1,5"   # segunda e sexta, 9h de Brasilia
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl==3.1.5
+      - run: python atualizar_precos.py
+      - run: |
+          git config user.name "atualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add dados/precos.json
+          git diff --cached --quiet || (git commit -m "Atualiza precos" && git push)
 
